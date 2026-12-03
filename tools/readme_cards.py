@@ -406,6 +406,52 @@ def support_card(t, C):
     return frame(W, H, "\n".join(parts), "support: open the ledger — every donation, expense and receipt in one place")
 
 
+def activity_card(t, C, st):
+    """the contribution section: four big numbers + a month-by-month bar chart (readable even when the year is quiet)"""
+    W, H = 1200, 290
+    parts = []
+    parts.append(f'<polygon points="760,0 1200,0 1200,{H} 640,{H}" fill="{ACC}" fill-opacity=".04"/>')
+    p, tw = t.path(t.disp, "ACTIVITY", 28, 28, 52, HI, 1)
+    parts.append(p)
+    p, _ = t.path(t.mono, "last 12 months on github", 12, 28 + tw + 14, 50, DIM)
+    parts.append(p)
+    parts.append(f'<rect x="28" y="64" width="{tw}" height="5" fill="{ACC}" transform="skewX(-20)"/>')
+
+    tiles = [(str(st.get("last_year", 0)), "CONTRIBUTIONS", HI), (str(st.get("active_days", 0)), "ACTIVE DAYS", HI),
+             (str(st.get("best_day", 0)), "BEST DAY", HI), (str(st.get("current", 0)) + "d", "CURRENT STREAK", ACC)]
+    for i, (num, lab, col) in enumerate(tiles):
+        x, y = 40 + (i % 2) * 150, 128 + (i // 2) * 76
+        p, _ = t.path(t.disp, num, 40, x, y, col)
+        parts.append(p)
+        p, _ = t.path(t.mono, lab, 10, x, y + 22, MUTE, 1.5)
+        parts.append(p)
+    parts.append(f'<line x1="352" y1="90" x2="352" y2="{H - 34}" stroke="{LINE}"/>')
+
+    months = st.get("months") or []
+    if months:
+        cx0, cw, base, ph = 392, 66, H - 62, 128
+        mx = max([v for _, v in months] + [1])
+        cur = len(months) - 1
+        for i, (key, v) in enumerate(months):
+            x = cx0 + i * cw
+            h = max(3, v / mx * ph) if v else 3
+            col = ACC if i == cur else ("#167f93" if v else LINE2)
+            parts.append(f'<g transform="skewX(-12)"><rect x="{x + 12 + 0.21 * (base - h / 2)}" y="{base - h}" width="30" height="{h}" rx="3" fill="{col}">'
+                         f'<animate attributeName="height" from="0" to="{h:.1f}" dur=".7s" begin="{i * 0.05:.2f}s" fill="freeze"/>'
+                         f'<animate attributeName="y" from="{base}" to="{base - h:.1f}" dur=".7s" begin="{i * 0.05:.2f}s" fill="freeze"/></rect></g>')
+            if v:
+                p, _ = t.path(t.monob, str(v), 12, x + 27, base - h - 9, HI if i == cur else "#c9c9d0", 0, "middle")
+                parts.append(p)
+            mon = dt.date(int(key[:4]), int(key[5:]), 1).strftime("%b").upper()
+            p, _ = t.path(t.mono, mon, 10.5, x + 27, base + 22, ACC if i == cur else MUTE, 1, "middle")
+            parts.append(p)
+    stamp = (st.get("updated") or "").replace("updated ", "")
+    if stamp:
+        p, _ = t.path(t.mono, "synced " + stamp, 9.5, W - 26, H - 14, MUTE, 0, "end")
+        parts.append(p)
+    return frame(W, H, "\n".join(parts), f"activity: {st.get('last_year', 0)} contributions in the last 12 months")
+
+
 # ------------------------------------------------------------------ main
 def main():
     C = site_config()
@@ -426,6 +472,7 @@ def main():
         ("card-medals.svg", medals_card(t, C)),
         ("card-now.svg", now_card(t, C)),
         ("card-support.svg", support_card(t, C)),
+        ("card-activity.svg", activity_card(t, C, st)),
     ):
         with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
             fh.write(svg)

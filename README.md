@@ -57,7 +57,7 @@
 
 <!-- ─────────────── activity ─────────────── -->
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/contrib.svg" alt="contributions in the last 12 months" width="100%">
+  <img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/card-activity.svg" alt="activity: contributions in the last 12 months" width="100%">
 </p>
 
 <!-- ─────────────── your thoughts ───────────────

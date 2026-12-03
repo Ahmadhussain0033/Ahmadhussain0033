@@ -207,6 +207,24 @@ def contrib_svg(days, note=""):
     return "\n".join(out)
 
 
+def month_totals(days, n=12):
+    """[["2026-01", 5], ...] for the last n calendar months, oldest first (zeros included)"""
+    today = dt.date.today()
+    keys = []
+    y, m = today.year, today.month
+    for _ in range(n):
+        keys.append(f"{y}-{m:02d}")
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+    keys.reverse()
+    tot = {k: 0 for k in keys}
+    for d, v in days.items():
+        if d[:7] in tot:
+            tot[d[:7]] += v
+    return [[k, tot[k]] for k in keys]
+
+
 def write(name, svg):
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
@@ -236,7 +254,10 @@ if __name__ == "__main__":
     # numbers for the README cards (tools/readme_cards.py)
     year_ago = (dt.date.today() - dt.timedelta(days=365)).isoformat()
     info = {"total": sum(days.values()), "last_year": sum(v for k, v in days.items() if k > year_ago),
-            "current": cur, "longest": longest, "updated": stamp}
+            "current": cur, "longest": longest, "updated": stamp,
+            "active_days": sum(1 for k, v in days.items() if k > year_ago and v > 0),
+            "best_day": max((v for k, v in days.items() if k > year_ago), default=0),
+            "months": month_totals(days)}
     if "--demo" not in sys.argv:
         try:
             req = urllib.request.Request(f"https://api.github.com/users/{LOGIN}", headers={"Authorization": f"Bearer {token}", "User-Agent": "readme-stats"})
