@@ -82,6 +82,4 @@
   <a href="https://ahmadhussain0033.github.io/Ledger/#donate">support the ledger</a>
 </p>
 
-<img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/divider.svg" width="100%" alt="">
-
 <p align="center"><sub><code>/</code> opens the menu on my site · <code>m</code> plays the music · <code>f</code> shows the fps · type anything for the sounds</sub></p>

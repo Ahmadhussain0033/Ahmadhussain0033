@@ -201,22 +201,21 @@ def banner(display, display_b, mono):
 
 # ---------------------------------------------------------------- divider
 def divider():
-    W, H, n = 1200, 36, 160
-    frames = []
-    rnd = [random.gauss(0, 1) for _ in range(n + 1)]
-    for amp in (1.0, 0.7, 0.4, 0.15, 0.0, 0.0, 0.15, 0.4, 0.7, 1.0):
-        pts = []
-        for i in range(n + 1):
-            x = i / n * W
-            env = math.sin(math.pi * i / n)
-            y = H / 2 + env * (7 * math.sin(i / n * 2 * math.pi * 9) + amp * 6 * rnd[i])
-            pts.append(f"{x:.1f} {y:.1f}")
-        frames.append("M" + " L".join(pts))
-    vals = ";".join(frames)
+    """persona-style rule: a hairline that fades out at both ends, a skewed cyan shard in the middle
+    flanked by slanted slashes, and one soft highlight that sweeps along the line"""
+    W, H, cx, cy = 1200, 40, 600, 20
+    slashes = "".join(f'<rect x="{cx + sx * (62 + k * 16) - 2}" y="{cy - 8}" width="4" height="16" fill="{Y}" fill-opacity="{0.55 - k * 0.17:.2f}" transform="skewX(-20)"/>'
+                      for sx in (-1, 1) for k in range(3))
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="divider">
-<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="{FG}" stop-opacity="0"/><stop offset=".5" stop-color="{FG}"/><stop offset="1" stop-color="{FG}" stop-opacity="0"/></linearGradient></defs>
-<path d="{frames[0]}" fill="none" stroke="url(#g)" stroke-width="1.6"><animate attributeName="d" dur="6s" repeatCount="indefinite" values="{vals}"/></path>
-<circle cx="600" cy="{H / 2}" r="3.5" fill="{Y}"><animate attributeName="r" values="3;5;3" dur="1.2s" repeatCount="indefinite"/></circle>
+<defs>
+<linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#3a3a42" stop-opacity="0"/><stop offset=".22" stop-color="#3a3a42"/><stop offset=".78" stop-color="#3a3a42"/><stop offset="1" stop-color="#3a3a42" stop-opacity="0"/></linearGradient>
+<linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="{Y}" stop-opacity="0"/><stop offset=".5" stop-color="{Y}"/><stop offset="1" stop-color="{Y}" stop-opacity="0"/></linearGradient>
+</defs>
+<rect x="0" y="{cy - 0.5}" width="{W}" height="1" fill="url(#g)"/>
+<rect x="-160" y="{cy - 1}" width="160" height="2" fill="url(#sw)"><animate attributeName="x" values="-160;{W}" dur="5s" repeatCount="indefinite"/></rect>
+<rect x="{cx - 34}" y="{cy - 8}" width="68" height="16" fill="{BG}" transform="skewX(-20)" transform-origin="{cx} {cy}"/>
+{slashes}
+<rect x="{cx - 28}" y="{cy - 5}" width="56" height="10" fill="{Y}" transform="skewX(-20)"><animate attributeName="fill-opacity" values="1;.55;1" dur="2.4s" repeatCount="indefinite"/></rect>
 </svg>"""
 
 
