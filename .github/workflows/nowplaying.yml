@@ -1,0 +1,53 @@
+name: now playing
+
+# Redraws the README's live Spotify card (tools/nowplaying.py, data from Lanyard) every ~5 minutes
+# and publishes it to the `nowplaying` branch as a single fresh commit, so main's history stays clean.
+# The README points at https://raw.githubusercontent.com/<repo>/nowplaying/nowplaying.svg
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - tools/nowplaying.py
+      - tools/readme_cards.py
+      - .github/workflows/nowplaying.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nowplaying
+  cancel-in-progress: false
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install fonttools
+      - name: previous history (if the branch exists)
+        run: |
+          mkdir out
+          git -C src fetch origin nowplaying --depth=1 2>/dev/null \
+            && git -C src show FETCH_HEAD:history.json > out/history.json 2>/dev/null || true
+      - name: draw the card
+        run: python3 src/tools/nowplaying.py out
+      - name: publish to the nowplaying branch
+        run: |
+          cd out
+          git init -q -b nowplaying
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nowplaying.svg history.json
+          git commit -q -m "now playing"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" nowplaying

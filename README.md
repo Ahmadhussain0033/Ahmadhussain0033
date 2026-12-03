@@ -31,6 +31,15 @@
   </a>
 </p>
 
+<!-- ─────────────── spotify, live ───────────────
+  Drawn from my Spotify presence every ~5 min by .github/workflows/nowplaying.yml (tools/nowplaying.py)
+  and published to the `nowplaying` branch, so the card never touches main's history. -->
+<p align="center">
+  <a href="https://open.spotify.com/user/31dz3lsjwqvgd2a55ofvyt5px5g4">
+    <img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/nowplaying/nowplaying.svg" alt="now playing on spotify" width="100%">
+  </a>
+</p>
+
 <!-- ─────────────── medals + right now ─────────────── -->
 <p align="center">
   <a href="https://ahmadhussain0033.github.io/Ahmadhussain0033/#achievements"><img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/card-medals.svg" alt="medals" width="49.4%"></a>
@@ -47,10 +56,6 @@
 <img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/divider.svg" width="100%" alt="">
 
 <!-- ─────────────── activity ─────────────── -->
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/streak.svg" alt="github streak" width="49.4%">
-  <a href="https://ahmadhussain0033.github.io/Ahmadhussain0033/#media"><img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/nowplaying.svg" alt="now playing: STRUCT" width="49.4%"></a>
-</p>
 <p align="center">
   <img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/contrib.svg" alt="contributions in the last 12 months" width="100%">
 </p>

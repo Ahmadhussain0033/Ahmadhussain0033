@@ -79,7 +79,9 @@ The middle of the README is four generated cards: player, medals, now and suppor
 - To run it locally: `pip install fonttools`, then `python3 tools/readme_cards.py`. It needs node.
 - To show your thoughts on information theory, uncomment the `~/thoughts.md` block in the README.
 
-To regenerate the banner, divider and now-playing SVGs (for example, after changing the subtitle):
+The **live Spotify card** under the player card is separate: `tools/nowplaying.py` reads your Spotify presence from Lanyard (using `discord.userId`, so the join-discord.gg/lanyard step must be done) and `.github/workflows/nowplaying.yml` republishes it about every 5 minutes (GitHub may delay scheduled runs) to a `nowplaying` branch, which keeps `main` free of 5-minute commits. It keeps the last few tracks it has seen as "recently". After merging, run **Actions → now playing → Run workflow** once so the branch exists. If nothing is playing it shows an idle card.
+
+To regenerate the banner and divider SVGs (for example, after changing the subtitle):
 - Edit the constants at the top of `tools/readme_art.py`.
 - Run `pip install fonttools`.
 - Run `python3 tools/readme_art.py tools/fonts`. The fonts (Outfit and JetBrains Mono, SIL Open Font License) live in `tools/fonts/`.

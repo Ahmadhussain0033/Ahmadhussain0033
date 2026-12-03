@@ -299,35 +299,40 @@ def medals_card(t, C):
     p, _ = t.path(t.mono, f"{unlocked} / {len(ach)} unlocked", 12, 28 + tw + 14, 50, DIM)
     parts.append(p)
     parts.append(f'<rect x="28" y="64" width="{tw}" height="5" fill="{ACC}" transform="skewX(-20)"/>')
-    for i, a in enumerate(ach):
+    # unlocked medals get the full treatment; locked ones collapse into one quiet strip
+    # (seven padlocks in a grid read as clutter, and the count says the same thing)
+    won = [a for a in ach if has(a.get("title"))]
+    for i, a in enumerate(won[:8]):
         col_i, row = i % 4, i // 4
-        cx, cy = 84 + col_i * 144, 128 + row * 122
+        n_row = min(4, len(won) - row * 4)
+        cx, cy = W / 2 + (col_i - (n_row - 1) / 2) * 144, 150 + row * 110
         g = a.get("grade") or "?"
-        on = has(a.get("title"))
-        col = GRADE_COL.get(g, HI) if on else LINE2
+        col = GRADE_COL.get(g, HI)
         delay = f"{0.15 * i:.2f}s"
         inner = [f'<circle cx="{cx}" cy="{cy}" r="38" fill="{BG}" stroke="{LINE2}" stroke-width="2"/>',
-                 f'<circle cx="{cx}" cy="{cy}" r="31" fill="#141418" stroke="{col}" stroke-width="{5 if on else 2}"/>']
-        if on:
-            inner.append(f'<circle cx="{cx}" cy="{cy}" r="38" fill="none" stroke="{ACC}" stroke-width="1.5" stroke-dasharray="4 7">'
-                         f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="14s" repeatCount="indefinite"/></circle>')
-            p, _ = t.path(t.disp, g, 28, cx, cy + 10, col, 0.5, "middle")
-            inner.append(p)
-            label = a.get("title", "").split("·")[-1].strip().upper()
-            label, s = t.fit(t.monob, label, 11, 130, 0.5)
-            p, _ = t.path(t.monob, label, s, cx, cy + 60, HI, 0.5, "middle")
-            inner.append(p)
-            sub = a.get("date") or ""
-            if sub:
-                p, _ = t.path(t.mono, sub, 9.5, cx, cy + 75, DIM, 0.5, "middle")
-                inner.append(p)
-        else:
-            # padlock
-            inner.append(f'<rect x="{cx - 9}" y="{cy - 2}" width="18" height="14" rx="3" fill="{MUTE}"/>'
-                         f'<path d="M{cx - 5.5} {cy - 2} v-5 a5.5 5.5 0 0 1 11 0 v5" fill="none" stroke="{MUTE}" stroke-width="2.5"/>')
-            p, _ = t.path(t.mono, "LOCKED", 10, cx, cy + 60, MUTE, 1.5, "middle")
+                 f'<circle cx="{cx}" cy="{cy}" r="31" fill="#141418" stroke="{col}" stroke-width="5"/>',
+                 f'<circle cx="{cx}" cy="{cy}" r="38" fill="none" stroke="{ACC}" stroke-width="1.5" stroke-dasharray="4 7">'
+                 f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="14s" repeatCount="indefinite"/></circle>']
+        p, _ = t.path(t.disp, g, 28, cx, cy + 10, col, 0.5, "middle")
+        inner.append(p)
+        label = a.get("title", "").split("·")[-1].strip().upper()
+        label, s = t.fit(t.monob, label, 11, 130, 0.5)
+        p, _ = t.path(t.monob, label, s, cx, cy + 60, HI, 0.5, "middle")
+        inner.append(p)
+        if a.get("date"):
+            p, _ = t.path(t.mono, a["date"], 9.5, cx, cy + 75, DIM, 0.5, "middle")
             inner.append(p)
         parts.append(f'<g opacity="0"><animate attributeName="opacity" values="0;1" begin="{delay}" dur=".5s" fill="freeze"/>{"".join(inner)}</g>')
+    locked = len(ach) - len(won)
+    if locked > 0:
+        y = H - 34
+        parts.append(f'<line x1="28" y1="{y - 22}" x2="{W - 28}" y2="{y - 22}" stroke="{LINE}"/>')
+        for k in range(min(locked, 8)):
+            x = 40 + k * 22
+            parts.append(f'<rect x="{x - 6}" y="{y - 2}" width="12" height="9" rx="2" fill="{LINE2}"/>'
+                         f'<path d="M{x - 3.5} {y - 2} v-3 a3.5 3.5 0 0 1 7 0 v3" fill="none" stroke="{LINE2}" stroke-width="1.8"/>')
+        p, _ = t.path(t.mono, f"{locked} more to unlock", 11, 40 + min(locked, 8) * 22 + 8, y + 7, MUTE, 1)
+        parts.append(p)
     return frame(W, H, "\n".join(parts), f"medals: {unlocked} of {len(ach)} unlocked")
 
 
