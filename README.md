@@ -69,45 +69,18 @@
 
 ──────────────────────────────────────────────── -->
 
-<details>
-<summary><b><code>$ cat whoami.py</code></b></summary>
-<br>
+<!-- ─────────────── who am i + contact (generated from js/config.js) ─────────────── -->
+<p align="center">
+  <a href="https://ahmadhussain0033.github.io/Ahmadhussain0033/#about"><img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/card-about.svg" alt="who am i: handle, location, studying, languages, company, interests, motto" width="49.4%"></a>
+  <a href="https://ahmadhussain0033.github.io/Ahmadhussain0033/#contact"><img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/card-contact.svg" alt="contact: discord, instagram, email, site, guestbook, hire me, support" width="49.4%"></a>
+</p>
 
-```python
-class Ahmad:
-    handle    = "nerdatronic"
-    pronouns  = "he/him"
-    based_in  = "Karachi, Pakistan"
-    studying  = "BSCS @ IBA — mostly self-taught"
-    speaks    = ["English", "Urdu", "Arabic"]
-    company   = "Hexoro"            # founder
-    roles     = ["aspiring information theorist", "researcher", "infophile at heart", "freelancer"]
-    thinking  = ["algorithmic information theory", "compression", "learning itself"]
-    building  = "infoverse"
-    plays     = ["football", "chess", "arm wrestling", "gym"]
-    fuel      = ["energy drinks", "coffee"]
-    listening = "STRUCT — super slowed + reverb"
-    motto     = "Nothing matters so everything matters equally"
-    site      = "https://ahmadhussain0033.github.io/Ahmadhussain0033/"
-```
-
-</details>
-
-<details>
-<summary><b><code>$ ./contact.sh</code></b></summary>
-<br>
-
-| | |
-|---|---|
-| **discord** | `nerdatronic` |
-| **instagram** | [@ahemod](https://instagram.com/ahemod) |
-| **site** | [ahmadhussain0033.github.io/Ahmadhussain0033](https://ahmadhussain0033.github.io/Ahmadhussain0033/#contact) |
-| **guestbook** | [sign the wall](https://ahmadhussain0033.github.io/Ahmadhussain0033/#guestbook) |
-| **email** | [ahmad.hussain.a301@gmail.com](mailto:ahmad.hussain.a301@gmail.com) |
-| **hire me** | gigs, freelance, or long-term remote |
-| **support** | [the ledger](https://ahmadhussain0033.github.io/Ledger/#donate) |
-
-</details>
+<p align="center">
+  <a href="mailto:ahmad.hussain.a301@gmail.com">email</a> ·
+  <a href="https://instagram.com/ahemod">instagram</a> ·
+  <a href="https://ahmadhussain0033.github.io/Ahmadhussain0033/#guestbook">guestbook</a> ·
+  <a href="https://ahmadhussain0033.github.io/Ledger/#donate">support the ledger</a>
+</p>
 
 <img src="https://raw.githubusercontent.com/Ahmadhussain0033/Ahmadhussain0033/main/assets/readme/divider.svg" width="100%" alt="">
 

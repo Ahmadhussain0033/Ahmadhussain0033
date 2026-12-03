@@ -452,6 +452,61 @@ def activity_card(t, C, st):
     return frame(W, H, "\n".join(parts), f"activity: {st.get('last_year', 0)} contributions in the last 12 months")
 
 
+def info_card(t, title, sub, rows, accent=ACC, H=340):
+    """key / value sheet in the persona panel style (replaces the collapsible code + table blocks)"""
+    W = 600
+    parts = []
+    parts.append(f'<polygon points="380,0 600,0 600,{H} 300,{H}" fill="{accent}" fill-opacity=".04"/>')
+    p, tw = t.path(t.disp, title, 28, 28, 52, HI, 1)
+    parts.append(p)
+    p, _ = t.path(t.mono, sub, 12, 28 + tw + 14, 50, DIM)
+    parts.append(p)
+    parts.append(f'<rect x="28" y="64" width="{tw}" height="5" fill="{accent}" transform="skewX(-20)"/>')
+    y = 108
+    for i, (k, v) in enumerate(rows):
+        parts.append(f'<g opacity="0"><animate attributeName="opacity" values="0;1" begin="{0.07 * i:.2f}s" dur=".4s" fill="freeze"/>')
+        parts.append(f'<rect x="28" y="{y - 11}" width="5" height="5" fill="{accent}" transform="rotate(45 30.5 {y - 8.5})"/>')
+        p, _ = t.path(t.monob, k.upper(), 10.5, 46, y - 3, MUTE, 1.5)
+        parts.append(p)
+        line, s2 = t.fit(t.semi, v, 15, W - 170 - 28)
+        p, _ = t.path(t.semi, line, s2, 170, y, HI if i else accent)
+        parts.append(p)
+        parts.append("</g>")
+        y += 26
+    return frame(W, H, "\n".join(parts), f"{title.lower()}: " + "; ".join(f"{k} {v}" for k, v in rows))
+
+
+def about_card(t, C):
+    facts = {str(k).lower(): v for k, v in (C.get("facts") or [])}
+    inter = {g.get("group"): g.get("items") or [] for g in (C.get("interests") or [])}
+    glance = {g.get("k"): g for g in (C.get("glance") or [])}
+    study = glance.get("studying", {})
+    now0 = next((str(n.get("text", "")).partition(":")[0].replace("building ", "") for n in (C.get("now") or []) if "building" in str(n.get("text", ""))), "")
+    rows = [("handle", "@" + (C.get("handle") or "")),
+            ("based in", C.get("location") or ""),
+            ("studying", (study.get("v", "") + (" · " + study["sub"].split("·")[-1].strip() if study.get("sub") else "")).strip()),
+            ("speaks", facts.get("languages i speak", "")),
+            ("company", ((C.get("hexoro") or {}).get("name") or "") + " (founder)"),
+            ("thinking", " · ".join(inter.get("think", [])[:3])),
+            ("building", now0),
+            ("plays", " · ".join(inter.get("play", [])[:4])),
+            ("motto", C.get("motto") or "")]
+    return info_card(t, "WHO AM I", "~/ahmad/whoami", [(k, v) for k, v in rows if has(v)])
+
+
+def contact_card(t, C):
+    soc = {str(x.get("label", "")).split("·")[0].strip(): x for x in (C.get("socials") or [])}
+    ig = str((soc.get("instagram") or {}).get("label", "")).split("·")[-1].strip()
+    rows = [("discord", (C.get("discord") or {}).get("username") or ""),
+            ("instagram", ig if ig.startswith("@") else ""),
+            ("email", C.get("email") or ""),
+            ("site", "ahmadhussain0033.github.io/Ahmadhussain0033"),
+            ("guestbook", "sign the wall"),
+            ("hire me", "gigs, freelance, long-term remote"),
+            ("support", "the ledger")]
+    return info_card(t, "CONTACT", "~/ahmad/contact.sh", [(k, v) for k, v in rows if has(v)], GREEN)
+
+
 # ------------------------------------------------------------------ main
 def main():
     C = site_config()
@@ -473,6 +528,8 @@ def main():
         ("card-now.svg", now_card(t, C)),
         ("card-support.svg", support_card(t, C)),
         ("card-activity.svg", activity_card(t, C, st)),
+        ("card-about.svg", about_card(t, C)),
+        ("card-contact.svg", contact_card(t, C)),
     ):
         with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
             fh.write(svg)
