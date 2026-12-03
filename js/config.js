@@ -341,6 +341,11 @@ window.SITE = {
     },
   },
 
+  /* ---------- spotify (README card: pinned playlist beside the live current song) ---------- */
+  spotify: {
+    playlist: "https://open.spotify.com/playlist/2N5OVatHpYqwbSz4EYNZ6d",
+  },
+
   /* ---------- music ---------- */
   music: {
     src: "assets/audio/struct.mp3",
