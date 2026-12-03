@@ -1,21 +1,29 @@
 name: now playing
 
-# Redraws the README's live Spotify card (tools/nowplaying.py, data from Lanyard) every ~5 minutes
-# and publishes it to the `nowplaying` branch as a single fresh commit, so main's history stays clean.
+# Keeps the README's live Spotify card fresh (tools/nowplaying.py: Lanyard presence + the pinned playlist).
+#
+# Why a loop and not just `cron: */5`: GitHub throttles scheduled workflows heavily (this repo's own
+# 6-hourly stats cron only fires about once a day), so a 5-minute cron effectively never runs. Instead
+# one job stays alive for ~5h40m, redrawing the card every 2 minutes and publishing it to the
+# `nowplaying` branch as a single fresh commit (main's history stays clean), then starts its successor
+# with workflow_dispatch (one of the few events the built-in token is allowed to trigger).
+# The cron below is only a safety net that restarts the chain if it ever breaks.
 # The README points at https://raw.githubusercontent.com/<repo>/nowplaying/nowplaying.svg
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch: {}
   push:
     branches: [main]
     paths:
       - tools/nowplaying.py
       - tools/readme_cards.py
+      - js/config.js
       - .github/workflows/nowplaying.yml
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: nowplaying
@@ -24,6 +32,7 @@ concurrency:
 jobs:
   card:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,14 +49,28 @@ jobs:
           mkdir out
           git -C src fetch origin nowplaying --depth=1 2>/dev/null \
             && git -C src show FETCH_HEAD:history.json > out/history.json 2>/dev/null || true
-      - name: draw the card
-        run: python3 src/tools/nowplaying.py out
-      - name: publish to the nowplaying branch
-        run: |
           cd out
           git init -q -b nowplaying
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add nowplaying.svg history.json
-          git commit -q -m "now playing"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" nowplaying
+      - name: redraw every 2 minutes
+        env:
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          end=$((SECONDS + 20400))   # 5h40m, then hand over to the next run
+          while [ "$SECONDS" -lt "$end" ]; do
+            python3 src/tools/nowplaying.py out || echo "draw failed, keeping the last card"
+            (
+              cd out
+              git add -A
+              git commit -q --amend -m "now playing" 2>/dev/null || git commit -q -m "now playing" || true
+              git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" nowplaying || echo "push failed, will retry"
+            )
+            sleep 120
+          done
+      - name: start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run nowplaying.yml --repo "${{ github.repository }}" --ref main
