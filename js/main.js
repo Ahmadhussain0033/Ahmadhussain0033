@@ -1496,9 +1496,11 @@
     const el = $("#listen");
     const sp = (C.socials || []).find((s) => /spotify/i.test(s.label || "") && safeUrl(s.url));
     const music = (C.library || []).filter((x) => x && x.kind === "music" && has(x.title));
-    if (!sp && !music.length) { el.parentElement.classList.add("solo"); el.remove(); return; }
+    const pl = (((C.spotify || {}).playlist || "").match(/playlist\/([A-Za-z0-9]+)/) || [])[1] || ""; // pinned playlist → Spotify's own live player
+    if (!sp && !music.length && !pl) { el.parentElement.classList.add("solo"); el.remove(); return; }
     el.innerHTML = `<div class="panel-head mono"><span>♫ listening</span>${sp ? `<a href="${esc(safeUrl(sp.url))}" target="_blank" rel="noopener me">spotify ↗</a>` : ""}</div>
       <div class="ls-live" id="lsLive" hidden></div>
+      ${pl ? `<iframe class="ls-embed" title="Spotify playlist" src="https://open.spotify.com/embed/playlist/${pl}?utm_source=generator&theme=0" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>` : ""}
       <div class="ls-idle" id="lsIdle"><div class="dc-label mono">not playing anything right now</div><p class="dim small">when i'm listening on spotify, the track shows up here live.</p></div>
       ${music.length ? `<div class="dc-label mono">shaped by</div><ul class="ls-list">${music.map((m) => `<li><b>${esc(m.title)}</b>${has(m.note) ? `<span class="dim small">${esc(m.note)}</span>` : ""}</li>`).join("")}</ul>` : ""}
       ${sp ? `<a class="btn" href="${esc(safeUrl(sp.url))}" target="_blank" rel="noopener me">my spotify profile ↗</a>` : ""}`;
